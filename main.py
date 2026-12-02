@@ -13,13 +13,26 @@ SENTENCE = (
 )
 
 
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+
+
+def validate(text: str) -> None:
+    """Enforce the entry contract: UTF-8 text, 1-280 characters, not only
+    whitespace, a single sentence on one line."""
+    if not text or not text.strip():
+        raise ValueError("entry must be non-empty and not only whitespace")
+    if not 1 <= len(text) <= 280:
+        raise ValueError(f"entry is {len(text)} chars, must be 1-280")
+    if "\n" in text or "\r" in text:  # a single sentence, one line
+        raise ValueError("entry must be a single line")
+    text.encode("utf-8")  # must be valid UTF-8 text
+
+
 def main() -> None:
     text = SENTENCE.strip()
-    assert 1 <= len(text) <= 280, f"entry is {len(text)} chars, must be 1-280"
-    assert text and not text.isspace()
-    assert "\n" not in text  # a single sentence, one line
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    validate(text)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(os.path.join(OUTPUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(text)
 
 
